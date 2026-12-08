@@ -1,65 +1,251 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#fff5f8">
+<meta name="description" content="Shop beautiful imitation bangles, earrings and jewellery at Ovee Bangles.">
 <title>Shop | Ovee Bangles</title>
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  color:#39242c;
  background:linear-gradient(135deg,#fff5f8,#f8efe5);
 }
-.container{width:min(100% - 28px,1000px);margin:auto}
+
+.container{width:min(100% - 28px,1100px);margin:auto}
+
 header{text-align:center;padding:25px 0}
 h1{margin:8px 0;font-size:32px}
 .subtitle{color:#755b65;line-height:1.6}
+
 .button{
  display:block;padding:13px;margin:12px 0;
  border-radius:12px;text-align:center;
  text-decoration:none;font-weight:bold;
  background:#8b3156;color:white;
 }
-h2{font-size:23px}
+
+h2{font-size:21px;margin:22px 0 12px}
+
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+
 .filter{
  border:1px solid #d8b8c6;border-radius:30px;
  background:white;color:#73304e;padding:10px 14px;
  cursor:pointer;
 }
+
 .filter.active{background:#8b3156;color:white}
+
 .products{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
  gap:13px;
 }
+
 .product{
  background:white;border-radius:14px;overflow:hidden;
  box-shadow:0 3px 12px #4b203010;
+ cursor:pointer;
 }
+
 .product img{
  width:100%;aspect-ratio:1/1;object-fit:contain;
  background:white;display:block;
 }
-.product-info{padding:11px}
-.product h3{font-size:15px;margin:0 0 7px}
-.code{font-size:12px;color:#78616b}
-.prices{margin:9px 0;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
-.mrp{text-decoration:line-through;text-decoration-color:red;color:#8b777e;font-size:13px}
-.sale{color:#a5224f;font-weight:bold;font-size:19px}
-.stock,.description{font-size:12px;color:#65515a;line-height:1.5}
-.order{
- display:block;background:#25D366;color:#123e23;
- padding:10px;text-align:center;text-decoration:none;
- border-radius:8px;font-size:13px;font-weight:bold;margin-top:10px;
+
+.product-info{padding:10px}
+
+.product-details{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:6px;
 }
+
+.product-left{min-width:0;flex:1}
+
+.product-right{
+ text-align:right;
+ flex-shrink:0;
+}
+
+.product h3{
+ font-size:14px;
+ margin:0 0 5px;
+ overflow-wrap:anywhere;
+}
+
+.code{font-size:11px;color:#78616b}
+
+.sale{
+ color:#a5224f;
+ font-weight:bold;
+ font-size:17px;
+}
+
+.mrp{
+ text-decoration:line-through;
+ text-decoration-color:red;
+ color:#8b777e;
+ font-size:11px;
+}
+
+.stock{font-size:11px;color:#65515a;margin-top:5px}
+
+.order{
+ display:block;
+ background:#25D366;color:#123e23;
+ padding:9px;text-align:center;
+ text-decoration:none;
+ border-radius:8px;
+ font-size:12px;font-weight:bold;
+ margin-top:9px;
+ position:relative;
+ z-index:2;
+}
+
 .message{text-align:center;padding:20px;color:#755b65}
 .footer{text-align:center;padding:25px;color:#755b65;font-size:13px}
+
+section[hidden]{display:none!important}
+
+/* Product detail popup */
+
+.modal{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:rgba(30,15,22,.65);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+
+.modal.open{display:flex}
+
+.modal-box{
+ background:white;
+ width:min(100%,520px);
+ max-height:92vh;
+ overflow-y:auto;
+ border-radius:16px;
+ padding:15px;
+ position:relative;
+}
+
+.close{
+ position:absolute;
+ top:10px;
+ right:10px;
+ border:0;
+ background:#8b3156;
+ color:white;
+ border-radius:50%;
+ width:34px;
+ height:34px;
+ font-size:20px;
+ cursor:pointer;
+ z-index:5;
+}
+
+.detail-main{
+ width:100%;
+ height:320px;
+ object-fit:contain;
+ background:#fff9fb;
+ border-radius:10px;
+ cursor:zoom-in;
+}
+
+.thumbnails{
+ display:flex;
+ gap:9px;
+ margin:10px 0;
+ overflow-x:auto;
+}
+
+.thumbnails img{
+ width:75px;
+ height:75px;
+ object-fit:contain;
+ border:2px solid #ead4df;
+ border-radius:8px;
+ cursor:pointer;
+ flex-shrink:0;
+}
+
+.thumbnails img.active{border-color:#8b3156}
+
+.detail-info{padding:8px 2px}
+
+.detail-info h2{margin:8px 0}
+
+.detail-description{
+ color:#65515a;
+ font-size:14px;
+ line-height:1.6;
+}
+
+.detail-order{
+ display:block;
+ background:#25D366;
+ color:#123e23;
+ padding:13px;
+ text-align:center;
+ text-decoration:none;
+ border-radius:9px;
+ font-weight:bold;
+ margin-top:12px;
+}
+
+/* Zoom */
+
+.zoom{
+ position:fixed;
+ inset:0;
+ z-index:1100;
+ background:rgba(0,0,0,.92);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+
+.zoom.open{display:flex}
+
+.zoom img{
+ max-width:100%;
+ max-height:90vh;
+ object-fit:contain;
+}
+
+.zoom-close{
+ position:absolute;
+ top:15px;
+ right:20px;
+ color:white;
+ font-size:32px;
+ cursor:pointer;
+ background:none;
+ border:0;
+}
+
 @media(min-width:600px){
  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:380px){
+ .product h3{font-size:12px}
+ .sale{font-size:15px}
+ .product-info{padding:8px}
 }
 </style>
 </head>
@@ -69,23 +255,17 @@ h2{font-size:23px}
 
 <header>
 <h1>OVEE BANGLES</h1>
-<div class="subtitle">Our Product Catalogue<br>Choose your favourite design ❤️</div>
+<div class="subtitle">
+Our Product Catalogue<br>
+Choose your favourite design ❤️
+</div>
 </header>
 
 <a class="button" href="index.html">← Back to Home</a>
 
 <main>
-<h2>🛍️ Shop Our Products</h2>
 
-<div class="filters">
-<button class="filter active" data-category="all">All Products</button>
-<button class="filter" data-category="bangles">Bangles</button>
-<button class="filter" data-category="chain">Chains</button>
-<button class="filter" data-category="earring">Earrings</button>
-</div>
-
-<div id="status" class="message">Loading products...</div>
-<div id="products" class="products"></div>
+<!-- Featured sections first -->
 
 <section id="trending-section" hidden>
 <h2>🔥 Trending Now</h2>
@@ -101,84 +281,126 @@ h2{font-size:23px}
 <h2>🎁 Special Offers</h2>
 <div id="offer-products" class="products"></div>
 </section>
+
+<h2>🛍️ Shop Our Products</h2>
+
+<div class="filters">
+<button class="filter active" data-category="all">All Products</button>
+<button class="filter" data-category="bangles">Bangles</button>
+<button class="filter" data-category="chain">Chains</button>
+<button class="filter" data-category="earring">Earrings</button>
+</div>
+
+<div id="status" class="message">Loading products...</div>
+<div id="products" class="products"></div>
+
 </main>
 
 <div class="footer">
 Ovee Bangles · Store-room to customer ❤️
 </div>
+
+</div>
+
+<!-- Product detail modal -->
+
+<div id="productModal" class="modal">
+ <div class="modal-box">
+  <button class="close" id="closeModal" aria-label="Close">×</button>
+  <img id="detailMain" class="detail-main" alt="Product photo">
+  <div id="detailThumbnails" class="thumbnails"></div>
+  <div class="detail-info">
+   <h2 id="detailName"></h2>
+   <div id="detailCode" class="code"></div>
+   <p id="detailPrice"></p>
+   <div id="detailStock" class="stock"></div>
+   <p id="detailDescription" class="detail-description"></p>
+   <a id="detailOrder" class="detail-order" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </div>
+ </div>
+</div>
+
+<!-- Full image zoom -->
+
+<div id="zoomView" class="zoom">
+ <button class="zoom-close" id="closeZoom" aria-label="Close">×</button>
+ <img id="zoomImage" alt="Zoomed product photo">
 </div>
 
 <script>
+
 const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQ1sHIuhxBQNY4PblA3-LQuUdcyFXRwIsvTH2UugeqG7dqigwOezj7yj30oR52uRmj5WVvLH9A7QML4NVRuxbwsCObE_vSh6xkJ8Y5TJFYktlaPuG5BdXRubDSKEypUsdeabCZLJ6LQQyCcrT6V4GtPOgK9xHlFq2hIlXDxOr0v52qRuRlOY9-gQZGPUgdRMRKtOSSGxGOJ2BjFZdEq9vPD8HdqNq1k4_cR_3Jy6IHMaKeMJ6P2Cbu2LH30IZZfK6e_5UwgNfOdW4oCszg&lib=MwyUwGAuXEdzyqdQjavtIe46RGsciQkmU";
 
 const productsEl=document.getElementById("products");
 const statusEl=document.getElementById("status");
+
 let allProducts=[];
 let selectedCategory="all";
 
-function categoryKey(value){
- const c=String(value||"").toLowerCase();
- if(c.includes("bangle"))return "bangles";
- if(c.includes("chain"))return "chain";
- if(c.includes("earring"))return "earring";
- return c;
+function getField(product,names){
+ for(const name of names){
+  if(product[name]!==undefined && product[name]!==null && String(product[name]).trim()!==""){
+   return product[name];
+  }
+ }
+ return "";
+}
+
+function getPhotos(p){
+ const candidates=[
+  getField(p,["photo","Photo_Link","photo_link","Photo"]),
+  getField(p,["photo2","Photo_Link_2","photo_link_2","Photo2"]),
+  getField(p,["photo3","Photo_Link_3","photo_link_3","Photo3"])
+ ];
+
+ return [...new Set(candidates.map(imageUrl).filter(Boolean))];
 }
 
 function imageUrl(url){
- const value=String(url||"");
+ const value=String(url||"").trim();
+ if(!value)return "";
+
  const match=value.match(/\/file\/d\/([^/]+)/);
- return match
- ? "https://drive.google.com/thumbnail?id="+encodeURIComponent(match[1])+"&sz=w900"
- : value;
-}
-
-function createProductCard(p){
- const card=document.createElement("article");
- card.className="product";
- const img=document.createElement("img");
- img.src=imageUrl(p.photo);
- img.alt=p.name||"Product";
- img.loading="lazy";
- img.onerror=()=>img.removeAttribute("src");
- card.appendChild(img);
-
- const info=document.createElement("div");
- info.className="product-info";
- const title=document.createElement("h3");
- title.textContent=p.name||"Ovee Bangles Product";
- info.appendChild(title);
-
- const code=document.createElement("div");
- code.className="code";
- code.textContent="Code: "+(p.code||"");
- info.appendChild(code);
-
- const prices=document.createElement("div");
- prices.className="prices";
- const mrp=document.createElement("span");
- mrp.className="mrp";
- mrp.textContent="MRP "+(p.mrp||"");
- const sale=document.createElement("span");
- sale.className="sale";
- sale.textContent=p.salePrice||"";
- prices.append(mrp,sale);
- info.appendChild(prices);
-
- const quantity=Number(p.stock);
- const stock=document.createElement("div");
- stock.className="stock";
- stock.textContent=quantity>0?"In stock: "+p.stock:"Currently unavailable";
- info.appendChild(stock);
-
- if(p.description){
-  const desc=document.createElement("p");
-  desc.className="description";
-  desc.textContent=p.description;
-  info.appendChild(desc);
+ if(match){
+  return "https://drive.google.com/thumbnail?id="+
+   encodeURIComponent(match[1])+"&sz=w900";
  }
 
-if(quantity>0){
-  const message=`Hello Ovee Bangles ❤️
+ const idMatch=value.match(/[?&]id=([^&]+)/);
+ if(value.includes("drive.google.com") && idMatch){
+  return "https://drive.google.com/thumbnail?id="+
+   encodeURIComponent(idMatch[1])+"&sz=w900";
+ }
+
+ return value;
+}
+
+function categoryKey(value){
+ const c=String(value||"").toLowerCase();
+
+ if(c.includes("bangle"))return "bangles";
+ if(c.includes("chain"))return "chain";
+ if(c.includes("earring"))return "earring";
+
+ return c;
+}
+
+function getProductOrder(p){
+ const value=getField(p,[
+  "Display_Order",
+  "display_order",
+  "Display Order",
+  "displayOrder"
+ ]);
+
+ if(value==="" || value===null)return Number.MAX_SAFE_INTEGER;
+
+ const number=Number(value);
+ return Number.isFinite(number)?number:Number.MAX_SAFE_INTEGER;
+}
+
+function makeWhatsAppLink(p){
+ const message=`Hello Ovee Bangles ❤️
 
 I want to order this product:
 
@@ -188,48 +410,234 @@ Price: ${p.salePrice}
 
 Please confirm availability.`;
 
+ return "https://wa.me/919869185248?text="+
+  encodeURIComponent(message);
+}
+
+function createProductCard(p){
+ const card=document.createElement("article");
+ card.className="product";
+
+ const photos=getPhotos(p);
+
+ const img=document.createElement("img");
+ img.src=photos[0]||"";
+ img.alt=p.name||"Ovee Bangles Product";
+ img.loading="lazy";
+
+ if(!photos.length)img.style.display="none";
+
+ card.appendChild(img);
+
+ const info=document.createElement("div");
+ info.className="product-info";
+
+ const details=document.createElement("div");
+ details.className="product-details";
+
+ const left=document.createElement("div");
+ left.className="product-left";
+
+ const title=document.createElement("h3");
+ title.textContent=p.name||"Ovee Bangles Product";
+
+ const code=document.createElement("div");
+ code.className="code";
+ code.textContent="Code: "+(p.code||"");
+
+ left.append(title,code);
+
+ const right=document.createElement("div");
+ right.className="product-right";
+
+ const sale=document.createElement("div");
+ sale.className="sale";
+ sale.textContent=p.salePrice||"";
+
+ const mrpValue=p.mrp||"";
+ const mrp=document.createElement("div");
+ mrp.className="mrp";
+ mrp.textContent=mrpValue?"MRP "+mrpValue:"";
+
+ const stock=document.createElement("div");
+ stock.className="stock";
+
+ const quantity=Number(p.stock);
+ stock.textContent=quantity>0
+  ?"In stock: "+p.stock
+  :"Currently unavailable";
+
+ right.append(sale,mrp,stock);
+ details.append(left,right);
+
+ info.appendChild(details);
+
+ if(quantity>0){
   const order=document.createElement("a");
   order.className="order";
-
-  order.href="https://wa.me/919869185248?text="+
-  encodeURIComponent(message);
-
+  order.href=makeWhatsAppLink(p);
   order.target="_blank";
   order.rel="noopener";
   order.textContent="Order on WhatsApp";
+
+  order.addEventListener("click",e=>e.stopPropagation());
   info.appendChild(order);
-}
+ }
+
  card.appendChild(info);
+
+ card.addEventListener("click",()=>openProduct(p));
+
  return card;
 }
 
 function renderProducts(list,container){
  container.replaceChildren();
- list.forEach(p=>container.appendChild(createProductCard(p)));
+
+ list.forEach(p=>{
+  container.appendChild(createProductCard(p));
+ });
 }
 
 function renderCatalogue(){
- const filtered=allProducts.filter(p=>
- selectedCategory==="all"||categoryKey(p.category)===selectedCategory
- );
+ const filtered=allProducts
+  .filter(p=>
+   selectedCategory==="all"||
+   categoryKey(p.category)===selectedCategory
+  );
+
  renderProducts(filtered,productsEl);
+
  statusEl.textContent=filtered.length
- ? "Showing "+filtered.length+" product(s)"
- : "No products in this category right now.";
+  ?"Showing "+filtered.length+" product(s)"
+  :"No products in this category right now.";
 }
 
 function renderFlagSection(flags,sectionId,listId){
  const featured=allProducts.filter(p=>
- flags.some(f=>["yes","true","1"].includes(String(p[f]||"").toLowerCase())||p[f]===true)
+  flags.some(f=>
+   ["yes","true","1"].includes(
+    String(p[f]||"").toLowerCase()
+   ) || p[f]===true
+  )
  );
- document.getElementById(sectionId).hidden=featured.length===0;
- if(featured.length)renderProducts(featured,document.getElementById(listId));
+
+ const section=document.getElementById(sectionId);
+ section.hidden=featured.length===0;
+
+ if(featured.length){
+  renderProducts(
+   featured,
+   document.getElementById(listId)
+  );
+ }
 }
+
+function openProduct(p){
+ const photos=getPhotos(p);
+
+ document.getElementById("detailName").textContent=
+  p.name||"Ovee Bangles Product";
+
+ document.getElementById("detailCode").textContent=
+  "Code: "+(p.code||"");
+
+ document.getElementById("detailPrice").textContent=
+  "Price: "+(p.salePrice||"");
+
+ document.getElementById("detailStock").textContent=
+  Number(p.stock)>0
+   ?"In stock: "+p.stock
+   :"Currently unavailable";
+
+ document.getElementById("detailDescription").textContent=
+  p.description||"";
+
+ const main=document.getElementById("detailMain");
+ const thumbnails=document.getElementById("detailThumbnails");
+
+ thumbnails.replaceChildren();
+
+ main.src=photos[0]||"";
+ main.style.display=photos.length?"block":"none";
+
+ photos.forEach((photo,index)=>{
+  const thumb=document.createElement("img");
+  thumb.src=photo;
+  thumb.alt="Product photo "+(index+1);
+
+  if(index===0)thumb.classList.add("active");
+
+  thumb.addEventListener("click",()=>{
+   main.src=photo;
+
+   thumbnails.querySelectorAll("img")
+    .forEach(t=>t.classList.remove("active"));
+
+   thumb.classList.add("active");
+  });
+
+  thumbnails.appendChild(thumb);
+ });
+
+ document.getElementById("detailOrder").href=
+  makeWhatsAppLink(p);
+
+ document.getElementById("detailOrder").style.display=
+  Number(p.stock)>0?"block":"none";
+
+ document.getElementById("productModal").classList.add("open");
+ document.body.style.overflow="hidden";
+}
+
+function closeProduct(){
+ document.getElementById("productModal").classList.remove("open");
+ document.body.style.overflow="";
+}
+
+document.getElementById("closeModal")
+ .addEventListener("click",closeProduct);
+
+document.getElementById("productModal")
+ .addEventListener("click",e=>{
+  if(e.target.id==="productModal")closeProduct();
+ });
+
+document.getElementById("detailMain")
+ .addEventListener("click",()=>{
+  const src=document.getElementById("detailMain").src;
+  if(!src)return;
+
+  document.getElementById("zoomImage").src=src;
+  document.getElementById("zoomView").classList.add("open");
+ });
+
+document.getElementById("closeZoom")
+ .addEventListener("click",()=>{
+  document.getElementById("zoomView").classList.remove("open");
+ });
+
+document.getElementById("zoomView")
+ .addEventListener("click",e=>{
+  if(e.target.id==="zoomView"){
+   document.getElementById("zoomView").classList.remove("open");
+  }
+ });
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  document.getElementById("zoomView").classList.remove("open");
+  closeProduct();
+ }
+});
 
 document.querySelectorAll(".filter").forEach(button=>{
  button.addEventListener("click",()=>{
   selectedCategory=button.dataset.category;
-  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===button));
+
+  document.querySelectorAll(".filter")
+   .forEach(b=>b.classList.toggle("active",b===button));
+
   renderCatalogue();
  });
 });
@@ -237,21 +645,49 @@ document.querySelectorAll(".filter").forEach(button=>{
 async function loadProducts(){
  try{
   const response=await fetch(API_URL,{cache:"no-store"});
-  if(!response.ok)throw new Error("Product API error");
-  const data=await response.json();
-  if(!data.success||!Array.isArray(data.products))throw new Error("Invalid data");
 
-  allProducts=data.products.filter(p=>Number(p.stock)>0);
+  if(!response.ok)throw new Error("Product API error");
+
+  const data=await response.json();
+
+  if(!data.success||!Array.isArray(data.products)){
+   throw new Error("Invalid data");
+  }
+
+  allProducts=data.products
+   .filter(p=>Number(p.stock)>0)
+   .sort((a,b)=>getProductOrder(a)-getProductOrder(b));
+
+  renderFlagSection(
+   ["Trending","trending"],
+   "trending-section",
+   "trending-products"
+  );
+
+  renderFlagSection(
+   ["New_Arrival","newArrival","new_arrival"],
+   "new-section",
+   "new-products"
+  );
+
+  renderFlagSection(
+   ["special_offer","specialOffer","Special_Offer"],
+   "offers-section",
+   "offer-products"
+  );
+
   renderCatalogue();
-  renderFlagSection(["Trending","trending"],"trending-section","trending-products");
-  renderFlagSection(["New_Arrival","newArrival","new_arrival"],"new-section","new-products");
-  renderFlagSection(["special_offer","specialOffer","Special_Offer"],"offers-section","offer-products");
+
  }catch(error){
-  statusEl.textContent="Products load nahi ho paaye. Thodi der baad try karein.";
+  statusEl.textContent=
+   "Products load nahi ho paaye. Thodi der baad try karein.";
+
   console.error(error);
  }
 }
+
 loadProducts();
+
 </script>
 </body>
 </html>
