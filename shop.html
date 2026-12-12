@@ -116,8 +116,6 @@ h2{font-size:21px;margin:22px 0 12px}
 
 section[hidden]{display:none!important}
 
-/* Product detail popup */
-
 .modal{
  position:fixed;
  inset:0;
@@ -165,40 +163,7 @@ section[hidden]{display:none!important}
  cursor:zoom-in;
 }
 
-/* Three photo thumbnails */
-
-.photo-thumbnails{
- display:flex;
- gap:10px;
- margin-top:12px;
- justify-content:center;
- flex-wrap:wrap;
-}
-
-.photo-thumb{
- width:72px;
- height:72px;
- padding:3px;
- border:2px solid #e5d4dc;
- border-radius:9px;
- background:white;
- cursor:pointer;
- overflow:hidden;
-}
-
-.photo-thumb.active{
- border-color:#8b3156;
-}
-
-.photo-thumb img{
- width:100%;
- height:100%;
- object-fit:contain;
- display:block;
-}
-
 .detail-info{padding:8px 2px}
-
 .detail-info h2{margin:8px 0}
 
 .detail-description{
@@ -218,8 +183,6 @@ section[hidden]{display:none!important}
  font-weight:bold;
  margin-top:12px;
 }
-
-/* Full screen photo zoom - photo only */
 
 .zoom{
  position:fixed;
@@ -298,12 +261,8 @@ Choose your favourite design ❤️
 
 <h2>🛍️ Shop Our Products</h2>
 
-<div class="filters">
-<button class="filter active" data-category="all">All Products</button>
-<button class="filter" data-category="bangles">Bangles</button>
-<button class="filter" data-category="chain">Chains</button>
-<button class="filter" data-category="earring">Earrings</button>
-</div>
+<!-- Categories will be created automatically from Google Sheet -->
+<div id="categoryFilters" class="filters"></div>
 
 <div id="status" class="message">Loading products...</div>
 <div id="products" class="products"></div>
@@ -321,12 +280,7 @@ Ovee Bangles · Store-room to customer ❤️
 <div id="productModal" class="modal">
  <div class="modal-box">
   <button class="close" id="closeModal" aria-label="Close">×</button>
-
   <img id="detailMain" class="detail-main" alt="Product photo">
-
-  <!-- Photo thumbnails will appear here -->
-  <div id="photoThumbnails" class="photo-thumbnails"></div>
-
   <div class="detail-info">
    <h2 id="detailName"></h2>
    <div id="detailCode" class="code"></div>
@@ -338,7 +292,7 @@ Ovee Bangles · Store-room to customer ❤️
  </div>
 </div>
 
-<!-- Full image zoom: only photo and close button -->
+<!-- Full image zoom -->
 
 <div id="zoomView" class="zoom">
  <button class="zoom-close" id="closeZoom" aria-label="Close">×</button>
@@ -351,12 +305,12 @@ const API_URL = "https://script.googleusercontent.com/macros/echo?user_content_k
 
 const productsEl=document.getElementById("products");
 const statusEl=document.getElementById("status");
+const categoryFilters=document.getElementById("categoryFilters");
 
 let allProducts=[];
 let selectedCategory="all";
 let productModalOpen=false;
 let zoomOpen=false;
-let currentPhotos=[];
 
 function getField(product,names){
  for(const name of names){
@@ -367,24 +321,12 @@ function getField(product,names){
  return "";
 }
 
-/* Get up to three product photos */
+/* First photo link only for now */
 
 function getPhotos(p){
- const photo1=getField(p,[
-  "Photo_Link","photo_link","photo","Photo"
- ]);
-
- const photo2=getField(p,[
-  "Photo_Link_2","photo_link_2","Photo Link 2"
- ]);
-
- const photo3=getField(p,[
-  "Photo_Link_3","photo_link_3","Photo Link 3"
- ]);
-
- return [photo1,photo2,photo3]
-  .map(photo=>imageUrl(photo))
-  .filter(url=>url!=="");
+ const photo=getField(p,["photo","Photo_Link","photo_link","Photo"]);
+ const url=imageUrl(photo);
+ return url?[url]:[];
 }
 
 function imageUrl(url){
@@ -406,17 +348,86 @@ function imageUrl(url){
  return value;
 }
 
+/* Category normalization
+   Supports English, Marathi and other languages. */
+
 function categoryKey(value){
- const c=String(value||"").toLowerCase();
-
- if(c.includes("bangle"))return "bangles";
- if(c.includes("chain"))return "chain";
- if(c.includes("earring"))return "earring";
-
- return c;
+ return String(value||"")
+  .normalize("NFC")
+  .trim()
+  .toLocaleLowerCase();
 }
 
+/* Create category buttons automatically */
+
+function renderCategoryFilters(){
+
+ categoryFilters.replaceChildren();
+
+ // All Products button
+ const allButton=document.createElement("button");
+ allButton.type="button";
+ allButton.className="filter";
+ allButton.textContent="All Products";
+ allButton.dataset.category="all";
+
+ categoryFilters.appendChild(allButton);
+
+ // Get unique categories from Google Sheet products
+ const categories=new Map();
+
+ allProducts.forEach(product=>{
+
+  const originalCategory=String(product.category||"").trim();
+
+  if(!originalCategory)return;
+
+  const key=categoryKey(originalCategory);
+
+  if(!categories.has(key)){
+   categories.set(key,originalCategory);
+  }
+
+ });
+
+ // Create one button for each category
+ categories.forEach((label,key)=>{
+
+  const button=document.createElement("button");
+
+  button.type="button";
+  button.className="filter";
+  button.textContent=label;
+  button.dataset.category=key;
+
+  categoryFilters.appendChild(button);
+
+ });
+
+ // Restore selected category if it still exists
+ updateActiveCategory();
+
+}
+
+/* Update active button */
+
+function updateActiveCategory(){
+
+ categoryFilters.querySelectorAll(".filter").forEach(button=>{
+
+  button.classList.toggle(
+   "active",
+   button.dataset.category===selectedCategory
+  );
+
+ });
+
+}
+
+/* Product order */
+
 function getProductOrder(p){
+
  const value=getField(p,[
   "Display_Order",
   "display_order",
@@ -427,10 +438,14 @@ function getProductOrder(p){
  if(value==="" || value===null)return Number.MAX_SAFE_INTEGER;
 
  const number=Number(value);
+
  return Number.isFinite(number)?number:Number.MAX_SAFE_INTEGER;
 }
 
+/* WhatsApp order link */
+
 function makeWhatsAppLink(p){
+
  const message=`Hello Ovee Bangles ❤️
 
 I want to order this product:
@@ -445,7 +460,10 @@ Please confirm availability.`;
   encodeURIComponent(message);
 }
 
+/* Product card */
+
 function createProductCard(p){
+
  const card=document.createElement("article");
  card.className="product";
 
@@ -494,6 +512,7 @@ function createProductCard(p){
  stock.className="stock";
 
  const quantity=Number(p.stock);
+
  stock.textContent=quantity>0
   ?"In stock: "+p.stock
   :"Currently unavailable";
@@ -504,6 +523,7 @@ function createProductCard(p){
  info.appendChild(details);
 
  if(quantity>0){
+
   const order=document.createElement("a");
   order.className="order";
   order.href=makeWhatsAppLink(p);
@@ -512,6 +532,7 @@ function createProductCard(p){
   order.textContent="Order on WhatsApp";
 
   order.addEventListener("click",e=>e.stopPropagation());
+
   info.appendChild(order);
  }
 
@@ -522,29 +543,39 @@ function createProductCard(p){
  return card;
 }
 
+/* Render product list */
+
 function renderProducts(list,container){
+
  container.replaceChildren();
 
  list.forEach(p=>{
   container.appendChild(createProductCard(p));
  });
+
 }
 
+/* Render catalogue according to selected category */
+
 function renderCatalogue(){
- const filtered=allProducts
-  .filter(p=>
-   selectedCategory==="all"||
-   categoryKey(p.category)===selectedCategory
-  );
+
+ const filtered=allProducts.filter(p=>
+  selectedCategory==="all"||
+  categoryKey(p.category)===selectedCategory
+ );
 
  renderProducts(filtered,productsEl);
 
  statusEl.textContent=filtered.length
   ?"Showing "+filtered.length+" product(s)"
   :"No products in this category right now.";
+
 }
 
+/* Featured product sections */
+
 function renderFlagSection(flags,sectionId,listId){
+
  const featured=allProducts.filter(p=>
   flags.some(f=>
    ["yes","true","1"].includes(
@@ -554,64 +585,25 @@ function renderFlagSection(flags,sectionId,listId){
  );
 
  const section=document.getElementById(sectionId);
+
  section.hidden=featured.length===0;
 
  if(featured.length){
+
   renderProducts(
    featured,
    document.getElementById(listId)
   );
- }
-}
 
-/* Build photo thumbnails */
-
-function renderPhotoThumbnails(photos){
- const container=document.getElementById("photoThumbnails");
- const main=document.getElementById("detailMain");
-
- container.replaceChildren();
-
- if(photos.length<=1){
-  container.style.display="none";
-  return;
  }
 
- container.style.display="flex";
-
- photos.forEach((photo,index)=>{
-  const button=document.createElement("button");
-  button.type="button";
-  button.className="photo-thumb";
-  button.setAttribute("aria-label","Show photo "+(index+1));
-
-  if(index===0)button.classList.add("active");
-
-  const thumb=document.createElement("img");
-  thumb.src=photo;
-  thumb.alt="Product photo "+(index+1);
-  thumb.loading="lazy";
-
-  button.appendChild(thumb);
-
-  button.addEventListener("click",()=>{
-   main.src=photo;
-
-   container.querySelectorAll(".photo-thumb")
-    .forEach((item,i)=>{
-     item.classList.toggle("active",i===index);
-    });
-  });
-
-  container.appendChild(button);
- });
 }
 
 /* Product popup */
 
 function openProduct(p){
+
  const photos=getPhotos(p);
- currentPhotos=photos;
 
  document.getElementById("detailName").textContent=
   p.name||"Ovee Bangles Product";
@@ -635,8 +627,6 @@ function openProduct(p){
  main.src=photos[0]||"";
  main.style.display=photos.length?"block":"none";
 
- renderPhotoThumbnails(photos);
-
  document.getElementById("detailOrder").href=
   makeWhatsAppLink(p);
 
@@ -644,15 +634,17 @@ function openProduct(p){
   Number(p.stock)>0?"block":"none";
 
  document.getElementById("productModal").classList.add("open");
+
  document.body.style.overflow="hidden";
 
  productModalOpen=true;
 
- /* Add browser history entry for product popup */
  history.pushState({oveePopup:"product"},"","#product");
+
 }
 
 function closeProduct(fromPopState=false){
+
  if(!productModalOpen)return;
 
  if(!fromPopState){
@@ -661,28 +653,33 @@ function closeProduct(fromPopState=false){
  }
 
  document.getElementById("productModal").classList.remove("open");
+
  document.body.style.overflow="";
 
  productModalOpen=false;
- currentPhotos=[];
+
 }
 
 /* Photo zoom */
 
 function openZoom(){
+
  const src=document.getElementById("detailMain").src;
+
  if(!src)return;
 
  document.getElementById("zoomImage").src=src;
+
  document.getElementById("zoomView").classList.add("open");
 
  zoomOpen=true;
 
- /* Add browser history entry for photo zoom */
  history.pushState({oveePopup:"zoom"},"","#zoom");
+
 }
 
 function closeZoom(fromPopState=false){
+
  if(!zoomOpen)return;
 
  if(!fromPopState){
@@ -691,19 +688,23 @@ function closeZoom(fromPopState=false){
  }
 
  document.getElementById("zoomView").classList.remove("open");
+
  document.getElementById("zoomImage").src="";
 
  zoomOpen=false;
+
 }
 
-/* Browser Back button handling */
+/* Browser Back button */
 
 window.addEventListener("popstate",()=>{
+
  if(zoomOpen){
   closeZoom(true);
  }else if(productModalOpen){
   closeProduct(true);
  }
+
 });
 
 /* Close buttons */
@@ -735,35 +736,44 @@ document.getElementById("zoomView")
   }
  });
 
-/* Keyboard Escape handling */
+/* Keyboard Escape */
 
 document.addEventListener("keydown",e=>{
+
  if(e.key==="Escape"){
+
   if(zoomOpen){
    closeZoom();
   }else if(productModalOpen){
    closeProduct();
   }
+
  }
+
 });
 
-/* Category filters */
+/* Dynamic category button click */
 
-document.querySelectorAll(".filter").forEach(button=>{
- button.addEventListener("click",()=>{
-  selectedCategory=button.dataset.category;
+categoryFilters.addEventListener("click",e=>{
 
-  document.querySelectorAll(".filter")
-   .forEach(b=>b.classList.toggle("active",b===button));
+ const button=e.target.closest(".filter");
 
-  renderCatalogue();
- });
+ if(!button)return;
+
+ selectedCategory=button.dataset.category;
+
+ updateActiveCategory();
+
+ renderCatalogue();
+
 });
 
-/* Load products */
+/* Load products from Google Sheet */
 
 async function loadProducts(){
+
  try{
+
   const response=await fetch(API_URL,{cache:"no-store"});
 
   if(!response.ok)throw new Error("Product API error");
@@ -778,32 +788,42 @@ async function loadProducts(){
    .filter(p=>Number(p.stock)>0)
    .sort((a,b)=>getProductOrder(a)-getProductOrder(b));
 
+  // Automatically create category buttons
+  renderCategoryFilters();
+
+  // Trending products
   renderFlagSection(
    ["Trending","trending"],
    "trending-section",
    "trending-products"
   );
 
+  // New arrivals
   renderFlagSection(
    ["New_Arrival","newArrival","new_arrival"],
    "new-section",
    "new-products"
   );
 
+  // Special offers
   renderFlagSection(
    ["special_offer","specialOffer","Special_Offer"],
    "offers-section",
    "offer-products"
   );
 
+  // Main catalogue
   renderCatalogue();
 
  }catch(error){
+
   statusEl.textContent=
    "Products load nahi ho paaye. Thodi der baad try karein.";
 
   console.error(error);
+
  }
+
 }
 
 loadProducts();
