@@ -165,25 +165,6 @@ section[hidden]{display:none!important}
  cursor:zoom-in;
 }
 
-.thumbnails{
- display:flex;
- gap:9px;
- margin:10px 0;
- overflow-x:auto;
-}
-
-.thumbnails img{
- width:75px;
- height:75px;
- object-fit:contain;
- border:2px solid #ead4df;
- border-radius:8px;
- cursor:pointer;
- flex-shrink:0;
-}
-
-.thumbnails img.active{border-color:#8b3156}
-
 .detail-info{padding:8px 2px}
 
 .detail-info h2{margin:8px 0}
@@ -206,13 +187,13 @@ section[hidden]{display:none!important}
  margin-top:12px;
 }
 
-/* Zoom */
+/* Full screen photo zoom - photo only */
 
 .zoom{
  position:fixed;
  inset:0;
  z-index:1100;
- background:rgba(0,0,0,.92);
+ background:rgba(0,0,0,.95);
  display:none;
  align-items:center;
  justify-content:center;
@@ -224,6 +205,8 @@ section[hidden]{display:none!important}
 .zoom img{
  max-width:100%;
  max-height:90vh;
+ width:auto;
+ height:auto;
  object-fit:contain;
 }
 
@@ -236,6 +219,7 @@ section[hidden]{display:none!important}
  cursor:pointer;
  background:none;
  border:0;
+ z-index:2;
 }
 
 @media(min-width:600px){
@@ -264,8 +248,6 @@ Choose your favourite design ❤️
 <a class="button" href="index.html">← Back to Home</a>
 
 <main>
-
-<!-- Featured sections first -->
 
 <section id="trending-section" hidden>
 <h2>🔥 Trending Now</h2>
@@ -302,13 +284,12 @@ Ovee Bangles · Store-room to customer ❤️
 
 </div>
 
-<!-- Product detail modal -->
+<!-- Product detail popup -->
 
 <div id="productModal" class="modal">
  <div class="modal-box">
   <button class="close" id="closeModal" aria-label="Close">×</button>
   <img id="detailMain" class="detail-main" alt="Product photo">
-  <div id="detailThumbnails" class="thumbnails"></div>
   <div class="detail-info">
    <h2 id="detailName"></h2>
    <div id="detailCode" class="code"></div>
@@ -320,7 +301,7 @@ Ovee Bangles · Store-room to customer ❤️
  </div>
 </div>
 
-<!-- Full image zoom -->
+<!-- Full image zoom: only photo and close button -->
 
 <div id="zoomView" class="zoom">
  <button class="zoom-close" id="closeZoom" aria-label="Close">×</button>
@@ -336,6 +317,8 @@ const statusEl=document.getElementById("status");
 
 let allProducts=[];
 let selectedCategory="all";
+let productModalOpen=false;
+let zoomOpen=false;
 
 function getField(product,names){
  for(const name of names){
@@ -346,14 +329,13 @@ function getField(product,names){
  return "";
 }
 
-function getPhotos(p){
- const candidates=[
-  getField(p,["photo","Photo_Link","photo_link","Photo"]),
-  getField(p,["photo2","Photo_Link_2","photo_link_2","Photo2"]),
-  getField(p,["photo3","Photo_Link_3","photo_link_3","Photo3"])
- ];
+/* Currently using only the first photo link.
+   Second and third photo links will be added later. */
 
- return [...new Set(candidates.map(imageUrl).filter(Boolean))];
+function getPhotos(p){
+ const photo=getField(p,["photo","Photo_Link","photo_link","Photo"]);
+ const url=imageUrl(photo);
+ return url?[url]:[];
 }
 
 function imageUrl(url){
@@ -533,6 +515,8 @@ function renderFlagSection(flags,sectionId,listId){
  }
 }
 
+/* Product popup */
+
 function openProduct(p){
  const photos=getPhotos(p);
 
@@ -554,31 +538,9 @@ function openProduct(p){
   p.description||"";
 
  const main=document.getElementById("detailMain");
- const thumbnails=document.getElementById("detailThumbnails");
-
- thumbnails.replaceChildren();
 
  main.src=photos[0]||"";
  main.style.display=photos.length?"block":"none";
-
- photos.forEach((photo,index)=>{
-  const thumb=document.createElement("img");
-  thumb.src=photo;
-  thumb.alt="Product photo "+(index+1);
-
-  if(index===0)thumb.classList.add("active");
-
-  thumb.addEventListener("click",()=>{
-   main.src=photo;
-
-   thumbnails.querySelectorAll("img")
-    .forEach(t=>t.classList.remove("active"));
-
-   thumb.classList.add("active");
-  });
-
-  thumbnails.appendChild(thumb);
- });
 
  document.getElementById("detailOrder").href=
   makeWhatsAppLink(p);
@@ -588,48 +550,108 @@ function openProduct(p){
 
  document.getElementById("productModal").classList.add("open");
  document.body.style.overflow="hidden";
+
+ productModalOpen=true;
+
+ /* Add browser history entry for product popup */
+ history.pushState({oveePopup:"product"},"","#product");
 }
 
-function closeProduct(){
+function closeProduct(fromPopState=false){
+ if(!productModalOpen)return;
+
+ if(!fromPopState){
+  history.back();
+  return;
+ }
+
  document.getElementById("productModal").classList.remove("open");
  document.body.style.overflow="";
+
+ productModalOpen=false;
 }
 
+/* Photo zoom */
+
+function openZoom(){
+ const src=document.getElementById("detailMain").src;
+ if(!src)return;
+
+ document.getElementById("zoomImage").src=src;
+ document.getElementById("zoomView").classList.add("open");
+
+ zoomOpen=true;
+
+ /* Add browser history entry for photo zoom */
+ history.pushState({oveePopup:"zoom"},"","#zoom");
+}
+
+function closeZoom(fromPopState=false){
+ if(!zoomOpen)return;
+
+ if(!fromPopState){
+  history.back();
+  return;
+ }
+
+ document.getElementById("zoomView").classList.remove("open");
+ document.getElementById("zoomImage").src="";
+
+ zoomOpen=false;
+}
+
+/* Browser Back button handling */
+
+window.addEventListener("popstate",()=>{
+ if(zoomOpen){
+  closeZoom(true);
+ }else if(productModalOpen){
+  closeProduct(true);
+ }
+});
+
+/* Close buttons */
+
 document.getElementById("closeModal")
- .addEventListener("click",closeProduct);
+ .addEventListener("click",()=>{
+  closeProduct();
+ });
 
 document.getElementById("productModal")
  .addEventListener("click",e=>{
-  if(e.target.id==="productModal")closeProduct();
+  if(e.target.id==="productModal"){
+   closeProduct();
+  }
  });
 
 document.getElementById("detailMain")
- .addEventListener("click",()=>{
-  const src=document.getElementById("detailMain").src;
-  if(!src)return;
-
-  document.getElementById("zoomImage").src=src;
-  document.getElementById("zoomView").classList.add("open");
- });
+ .addEventListener("click",openZoom);
 
 document.getElementById("closeZoom")
  .addEventListener("click",()=>{
-  document.getElementById("zoomView").classList.remove("open");
+  closeZoom();
  });
 
 document.getElementById("zoomView")
  .addEventListener("click",e=>{
   if(e.target.id==="zoomView"){
-   document.getElementById("zoomView").classList.remove("open");
+   closeZoom();
   }
  });
 
+/* Keyboard Escape handling */
+
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){
-  document.getElementById("zoomView").classList.remove("open");
-  closeProduct();
+  if(zoomOpen){
+   closeZoom();
+  }else if(productModalOpen){
+   closeProduct();
+  }
  }
 });
+
+/* Category filters */
 
 document.querySelectorAll(".filter").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -641,6 +663,8 @@ document.querySelectorAll(".filter").forEach(button=>{
   renderCatalogue();
  });
 });
+
+/* Load products */
 
 async function loadProducts(){
  try{
