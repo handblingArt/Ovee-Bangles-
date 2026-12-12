@@ -165,6 +165,38 @@ section[hidden]{display:none!important}
  cursor:zoom-in;
 }
 
+/* Three photo thumbnails */
+
+.photo-thumbnails{
+ display:flex;
+ gap:10px;
+ margin-top:12px;
+ justify-content:center;
+ flex-wrap:wrap;
+}
+
+.photo-thumb{
+ width:72px;
+ height:72px;
+ padding:3px;
+ border:2px solid #e5d4dc;
+ border-radius:9px;
+ background:white;
+ cursor:pointer;
+ overflow:hidden;
+}
+
+.photo-thumb.active{
+ border-color:#8b3156;
+}
+
+.photo-thumb img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
+
 .detail-info{padding:8px 2px}
 
 .detail-info h2{margin:8px 0}
@@ -289,7 +321,12 @@ Ovee Bangles · Store-room to customer ❤️
 <div id="productModal" class="modal">
  <div class="modal-box">
   <button class="close" id="closeModal" aria-label="Close">×</button>
+
   <img id="detailMain" class="detail-main" alt="Product photo">
+
+  <!-- Photo thumbnails will appear here -->
+  <div id="photoThumbnails" class="photo-thumbnails"></div>
+
   <div class="detail-info">
    <h2 id="detailName"></h2>
    <div id="detailCode" class="code"></div>
@@ -319,6 +356,7 @@ let allProducts=[];
 let selectedCategory="all";
 let productModalOpen=false;
 let zoomOpen=false;
+let currentPhotos=[];
 
 function getField(product,names){
  for(const name of names){
@@ -329,13 +367,24 @@ function getField(product,names){
  return "";
 }
 
-/* Currently using only the first photo link.
-   Second and third photo links will be added later. */
+/* Get up to three product photos */
 
 function getPhotos(p){
- const photo=getField(p,["photo","Photo_Link","photo_link","Photo"]);
- const url=imageUrl(photo);
- return url?[url]:[];
+ const photo1=getField(p,[
+  "Photo_Link","photo_link","photo","Photo"
+ ]);
+
+ const photo2=getField(p,[
+  "Photo_Link_2","photo_link_2","Photo Link 2"
+ ]);
+
+ const photo3=getField(p,[
+  "Photo_Link_3","photo_link_3","Photo Link 3"
+ ]);
+
+ return [photo1,photo2,photo3]
+  .map(photo=>imageUrl(photo))
+  .filter(url=>url!=="");
 }
 
 function imageUrl(url){
@@ -515,10 +564,54 @@ function renderFlagSection(flags,sectionId,listId){
  }
 }
 
+/* Build photo thumbnails */
+
+function renderPhotoThumbnails(photos){
+ const container=document.getElementById("photoThumbnails");
+ const main=document.getElementById("detailMain");
+
+ container.replaceChildren();
+
+ if(photos.length<=1){
+  container.style.display="none";
+  return;
+ }
+
+ container.style.display="flex";
+
+ photos.forEach((photo,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="photo-thumb";
+  button.setAttribute("aria-label","Show photo "+(index+1));
+
+  if(index===0)button.classList.add("active");
+
+  const thumb=document.createElement("img");
+  thumb.src=photo;
+  thumb.alt="Product photo "+(index+1);
+  thumb.loading="lazy";
+
+  button.appendChild(thumb);
+
+  button.addEventListener("click",()=>{
+   main.src=photo;
+
+   container.querySelectorAll(".photo-thumb")
+    .forEach((item,i)=>{
+     item.classList.toggle("active",i===index);
+    });
+  });
+
+  container.appendChild(button);
+ });
+}
+
 /* Product popup */
 
 function openProduct(p){
  const photos=getPhotos(p);
+ currentPhotos=photos;
 
  document.getElementById("detailName").textContent=
   p.name||"Ovee Bangles Product";
@@ -541,6 +634,8 @@ function openProduct(p){
 
  main.src=photos[0]||"";
  main.style.display=photos.length?"block":"none";
+
+ renderPhotoThumbnails(photos);
 
  document.getElementById("detailOrder").href=
   makeWhatsAppLink(p);
@@ -569,6 +664,7 @@ function closeProduct(fromPopState=false){
  document.body.style.overflow="";
 
  productModalOpen=false;
+ currentPhotos=[];
 }
 
 /* Photo zoom */
